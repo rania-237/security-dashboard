@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Too Many Attempts</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+
+            background: white;
+
+            padding: 40px;
+
+            border-radius: 12px;
+
+            text-align: center;
+
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .timer {
+            font-size: 48px;
+            font-weight: bold;
+
+            margin: 25px 0;
+
+            color: #dc2626;
+        }
+
+        .button {
+            display: inline-block;
+
+            padding: 12px 22px;
+
+            background: #111827;
+            color: white;
+
+            text-decoration: none;
+
+            border-radius: 6px;
+
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .button.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="icon">
+            🔒
+        </div>
+
+        <h1>
+            Too Many Login Attempts
+        </h1>
+
+        <p>
+            Your access has been temporarily limited
+            because there were too many login attempts.
+        </p>
+
+        <p>
+            Please wait before trying again.
+        </p>
+
+        <div class="timer" id="timer">
+            60
+        </div>
+
+        <p>
+            seconds remaining
+        </p>
+
+        <a
+            id="loginButton"
+            class="button"
+            href="{{ url_for('main.login') }}"
+        >
+            Go Back to Login
+        </a>
+
+    </div>
+
+    <script>
+
+        let seconds = 60;
+
+        const timer = document.getElementById("timer");
+        const loginButton = document.getElementById("loginButton");
+
+        const countdown = setInterval(function () {
+
+            seconds--;
+
+            timer.textContent = seconds;
+
+            if (seconds <= 0) {
+
+                clearInterval(countdown);
+
+                timer.textContent = "✓";
+
+                loginButton.classList.add("active");
+
+            }
+
+        }, 1000);
+
+    </script>
+
+</body>
+
+</html>

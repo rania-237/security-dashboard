@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Security Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #1f2937;
+        }
+
+        /* Navigation */
+
+        .navbar {
+            background: #111827;
+            color: white;
+
+            padding: 18px 30px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+
+            padding: 8px 15px;
+
+            border-radius: 5px;
+        }
+
+        .nav-link:hover {
+            background: #374151;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+
+            background: #dc2626;
+
+            padding: 8px 15px;
+
+            border-radius: 5px;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        /* Main container */
+
+        .container {
+            padding: 40px;
+        }
+
+        /* Flash messages */
+
+        .flash-container {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .flash.danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* Welcome */
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            color: #6b7280;
+        }
+
+        /* Statistics cards */
+
+        .cards {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            color: #6b7280;
+
+            font-size: 14px;
+
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 32px;
+
+            font-weight: bold;
+        }
+
+        /* Dashboard sections */
+
+        .dashboard-section {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 2px 10px rgba(0, 0, 0, 0.08);
+
+            margin-bottom: 30px;
+        }
+
+        /* Security status */
+
+        .security-alert {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 2px 10px rgba(0, 0, 0, 0.08);
+
+            margin-bottom: 30px;
+        }
+
+        .security-alert h2 {
+            margin-top: 0;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+
+            color: #166534;
+
+            padding: 18px;
+
+            border-radius: 8px;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+
+            color: #991b1b;
+
+            padding: 18px;
+
+            border-radius: 8px;
+        }
+
+        .alert-danger ul {
+            margin-bottom: 0;
+        }
+
+        /* Login table */
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            margin-top: 20px;
+        }
+
+        th {
+            text-align: left;
+
+            padding: 14px;
+
+            background: #f3f4f6;
+
+            font-size: 14px;
+        }
+
+        td {
+            padding: 14px;
+
+            border-bottom: 1px solid #e5e7eb;
+
+            font-size: 14px;
+        }
+
+        .success {
+            color: #15803d;
+
+            font-weight: bold;
+        }
+
+        .failed {
+            color: #dc2626;
+
+            font-weight: bold;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 900px) {
+
+            .cards {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-right {
+                gap: 5px;
+            }
+
+            .nav-link,
+            .logout {
+                padding: 7px 10px;
+                font-size: 13px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Navigation -->
+
+    <div class="navbar">
+
+        <div class="nav-left">
+
+            <h2>
+                Security Dashboard
+            </h2>
+
+        </div>
+
+        <div class="nav-right">
+
+            <a
+                class="nav-link"
+                href="{{ url_for('main.dashboard') }}"
+            >
+                Dashboard
+            </a>
+
+            <a
+                class="nav-link"
+                href="{{ url_for('main.logs') }}"
+            >
+                Login Logs
+            </a>
+
+            <a
+                class="logout"
+                href="{{ url_for('main.logout') }}"
+            >
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Main content -->
+
+    <div class="container">
+
+
+        <!-- Flash messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- Welcome -->
+
+        <div class="welcome">
+
+            <h1>
+                Welcome, {{ user.username }}!
+            </h1>
+
+            <p>
+                Security monitoring overview
+            </p>
+
+        </div>
+
+
+        <!-- Statistics -->
+
+        <div class="cards">
+
+
+            <!-- Total attempts -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Total Login Attempts
+                </div>
+
+                <div class="card-value">
+                    {{ total_attempts }}
+                </div>
+
+            </div>
+
+
+            <!-- Successful logins -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Successful Logins
+                </div>
+
+                <div class="card-value">
+                    {{ successful_logins }}
+                </div>
+
+            </div>
+
+
+            <!-- Failed logins -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Failed Logins
+                </div>
+
+                <div class="card-value">
+                    {{ failed_logins }}
+                </div>
+
+            </div>
+
+
+            <!-- Failure rate -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Failure Rate
+                </div>
+
+                <div class="card-value">
+                    {{ failure_rate }}%
+                </div>
+
+            </div>
+
+
+            <!-- Failed attempts in 24 hours -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Failed Attempts (24h)
+                </div>
+
+                <div class="card-value">
+                    {{ failed_last_24h }}
+                </div>
+
+            </div>
+
+
+            <!-- Unique IP addresses -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    Unique IP Addresses
+                </div>
+
+                <div class="card-value">
+                    {{ unique_ips }}
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Security Status -->
+
+        <div class="security-alert">
+
+            <h2>
+                Security Status
+            </h2>
+
+            {% if suspicious_ips %}
+
+                <div class="alert-danger">
+
+                    <strong>
+                        ⚠ Suspicious Activity Detected
+                    </strong>
+
+                    <p>
+                        One or more IP addresses have generated
+                        multiple failed login attempts.
+                    </p>
+
+                    <ul>
+
+                        {% for item in suspicious_ips %}
+
+                            <li>
+
+                                IP Address:
+
+                                <strong>
+                                    {{ item.ip }}
+                                </strong>
+
+                                —
+
+                                {{ item.attempts }}
+
+                                failed attempts
+                                in the last 10 minutes
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </div>
+
+            {% else %}
+
+                <div class="alert-success">
+
+                    <strong>
+                        ✓ No Suspicious Activity
+                    </strong>
+
+                    <p>
+                        No IP address has exceeded the configured
+                        failed-login threshold.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- Login Statistics -->
+
+        <div class="dashboard-section">
+
+            <h2>
+                Login Statistics
+            </h2>
+
+            <div style="max-width: 500px; margin: 30px auto;">
+
+                <canvas id="loginChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- Login Attempts Over Time -->
+
+        <div class="dashboard-section">
+
+            <h2>
+                Login Attempts Over Time
+            </h2>
+
+            <div style="margin: 30px auto;">
+
+                <canvas id="loginTimelineChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- Recent Login Attempts -->
+
+        <div class="dashboard-section">
+
+            <h2>
+                Recent Login Attempts
+            </h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Username
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                IP Address
+                            </th>
+
+                            <th>
+                                Date / Time
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for login in recent_logins %}
+
+                        <tr>
+
+                            <td>
+                                {{ login.username_attempted }}
+                            </td>
+
+                            <td>
+
+                                {% if login.success %}
+
+                                    <span class="success">
+                                        ✓ Success
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="failed">
+                                        ✗ Failed
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ login.ip_address or "Unknown" }}
+                            </td>
+
+                            <td>
+                                {{ login.timestamp.strftime("%d/%m/%Y %H:%M:%S") }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="4">
+                                No login attempts recorded.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Login Statistics Chart -->
+
+    <script>
+
+        const ctx = document.getElementById("loginChart");
+
+        new Chart(ctx, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Successful Logins",
+                    "Failed Logins"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        {{ successful_logins }},
+                        {{ failed_logins }}
+                    ]
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Authentication Attempts"
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+
+    <!-- Login Attempts Over Time Chart -->
+
+    <script>
+
+        const timelineCtx =
+            document.getElementById("loginTimelineChart");
+
+        new Chart(timelineCtx, {
+
+            type: "line",
+
+            data: {
+
+                labels: {{ chart_labels | tojson }},
+
+                datasets: [
+
+                    {
+                        label: "Successful",
+
+                        data: {{ chart_success | tojson }},
+
+                        tension: 0.3
+                    },
+
+                    {
+                        label: "Failed",
+
+                        data: {{ chart_failed | tojson }},
+
+                        tension: 0.3
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            stepSize: 1
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Authentication Attempts Over Time"
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+
+</body>
+
+</html>
