@@ -88,11 +88,12 @@ security-dashboard/
 ├── run.py
 ├── .gitignore
 └── README.md
-4. Modèle de données
+```
+## 4. Modèle de données
 
 L'application utilise principalement deux tables :
 
-users
+### users
 
 Cette table contient les informations relatives aux utilisateurs.
 
@@ -107,7 +108,7 @@ created_at
 
 Les mots de passe ne sont jamais enregistrés en clair. Seul leur hash bcrypt est conservé.
 
-login_logs
+### login_logs
 
 Cette table permet de conserver les événements d'authentification.
 
@@ -123,7 +124,7 @@ timestamp
 
 Les tentatives échouées sont également enregistrées, y compris lorsqu'un utilisateur inexistant est utilisé.
 
-5. Installation
+## 5. Installation
 Prérequis
 
 Avant de lancer l'application, il faut disposer de :
@@ -136,7 +137,7 @@ git clone https://github.com/rania-237/security-dashboard.git
 cd security-dashboard
 5.2 Créer l'environnement virtuel
 
-Sous Windows :
+### Sous Windows :
 
 python -m venv venv
 
@@ -145,13 +146,13 @@ Activer l'environnement :
 .\venv\Scripts\Activate.ps1
 5.3 Installer les dépendances
 pip install -r requirements.txt
-6. Configuration de la base de données
+## 6. Configuration de la base de données
 
 Une base de données PostgreSQL doit être créée avant le lancement de l'application.
 
 La configuration de connexion à la base de données doit être renseignée dans les variables d'environnement utilisées par l'application.
 
-Exemple :
+### Exemple :
 
 DATABASE_URL=postgresql://username:password@localhost/security_dashboard
 SECRET_KEY=your_secret_key
@@ -160,7 +161,7 @@ Les informations sensibles ne doivent pas être publiées dans le dépôt GitHub
 
 Le fichier .env est volontairement exclu du dépôt grâce au fichier .gitignore.
 
-7. Création d'un utilisateur
+## 7. Création d'un utilisateur
 
 Le script create_user.py permet de créer un utilisateur dans la base de données.
 
@@ -168,12 +169,12 @@ python create_user.py
 
 Les utilisateurs peuvent avoir différents rôles, notamment :
 
-admin
-user
+### admin
+### user
 
 Le rôle admin permet d'accéder aux fonctionnalités de supervision et aux journaux.
 
-8. Lancement de l'application
+## 8. Lancement de l'application
 
 Après avoir activé l'environnement virtuel et configuré PostgreSQL :
 
@@ -182,7 +183,7 @@ python run.py
 L'application est ensuite accessible localement à l'adresse :
 
 http://127.0.0.1:5000
-9. Comptes de test
+## 9. Comptes de test
 Administrateur
 
 Le compte administrateur utilisé pour les tests permet d'accéder au tableau de bord et aux journaux.
@@ -193,8 +194,8 @@ Utilisateur de test
 
 Un compte utilisateur de test a également été utilisé pour vérifier le contrôle d'accès basé sur les rôles.
 
-10. Fonctionnalités principales
-Authentification
+## 10. Fonctionnalités principales
+### Authentification
 
 La page /login permet aux utilisateurs de se connecter.
 
@@ -202,7 +203,7 @@ Les mots de passe sont vérifiés à partir de leur hash bcrypt.
 
 Une tentative réussie ou échouée est automatiquement enregistrée dans login_logs.
 
-Tableau de bord
+### Tableau de bord
 
 Le tableau de bord présente notamment :
 
@@ -219,7 +220,7 @@ le statut de sécurité.
 
 Les données sont visualisées à l'aide de graphiques Chart.js.
 
-Journaux d'authentification
+### Journaux d'authentification
 
 La page /logs permet à un administrateur de consulter les tentatives de connexion.
 
@@ -237,7 +238,7 @@ dans les 10 dernières minutes
 
 Lorsqu'un tel comportement est détecté, le tableau de bord affiche une alerte dans la section Security Status.
 
-Rate limiting
+### Rate limiting
 
 La route de connexion est protégée par Flask-Limiter.
 
@@ -247,35 +248,35 @@ La limite configurée pour les requêtes POST de connexion est :
 
 Lorsque cette limite est dépassée, l'application bloque temporairement les nouvelles tentatives et affiche une page dédiée.
 
-Protection CSRF
+### Protection CSRF
 
 Les formulaires sont protégés par Flask-WTF / CSRFProtect.
 
 Une requête POST ne contenant pas de jeton CSRF valide est bloquée par l'application.
 
-Contrôle d'accès
+### Contrôle d'accès
 
 Les fonctionnalités de supervision sont protégées par un contrôle d'accès basé sur les rôles.
 
 L'accès aux journaux est réservé aux utilisateurs possédant le rôle admin.
 
-11. Tests réalisés
+## 11. Tests réalisés
 
 Plusieurs tests fonctionnels et de sécurité ont été réalisés :
 
-Test 1 — Connexion normale
+### Test 1 — Connexion normale
 
 Vérification d'une authentification avec des identifiants valides.
 
 Résultat : connexion réussie et événement enregistré dans les journaux.
 
-Test 2 — Tentatives échouées
+### Test 2 — Tentatives échouées
 
 Plusieurs mots de passe incorrects ont été utilisés.
 
 Résultat : chaque tentative a été enregistrée avec son statut, son adresse IP, son User-Agent et son horodatage.
 
-Test 3 — Détection d'activité suspecte
+### Test 3 — Détection d'activité suspecte
 
 Plusieurs échecs ont été générés depuis la même adresse IP.
 
@@ -286,32 +287,32 @@ Résultat observé :
 Le tableau de bord affiche alors :
 
 Suspicious Activity Detected
-Test 4 — Connexion réussie après plusieurs échecs
+### Test 4 — Connexion réussie après plusieurs échecs
 
 Une connexion correcte a été effectuée après plusieurs tentatives échouées.
 
 Résultat : les événements sont correctement différenciés dans les journaux.
 
-Test 5 — Protection CSRF
+### Test 5 — Protection CSRF
 
 Une requête POST sans jeton CSRF a été envoyée afin de vérifier le mécanisme de protection.
 
 Résultat :
 
 Request blocked — The CSRF token is missing.
-Test 6 — Rate limiting
+### Test 6 — Rate limiting
 
 Plusieurs requêtes de connexion ont été envoyées afin de dépasser la limite configurée.
 
 Résultat : l'accès a été temporairement bloqué et la page de limitation a été affichée.
 
-Test 7 — Contrôle d'accès
+### Test 7 — Contrôle d'accès
 
 L'accès à /logs a été testé avec un utilisateur ne possédant pas le rôle administrateur.
 
 Résultat : l'accès aux journaux est refusé.
 
-12. Scripts complémentaires
+## 12. Scripts complémentaires
 create_user.py
 
 Permet de créer des utilisateurs dans la base de données.
@@ -320,7 +321,7 @@ seed_logs.py
 
 Permet de générer des données de journaux pour faciliter les tests et la démonstration du tableau de bord.
 
-13. Sécurité et bonnes pratiques
+## 13. Sécurité et bonnes pratiques
 
 Le projet met en œuvre plusieurs mécanismes de sécurité :
 
@@ -333,7 +334,7 @@ contrôle d'accès selon les rôles ;
 utilisation d'un ORM SQLAlchemy afin de limiter les risques liés aux requêtes SQL ;
 absence de stockage des mots de passe en clair ;
 exclusion des fichiers contenant des informations sensibles du dépôt Git.
-14. Limites du prototype
+## 14. Limites du prototype
 
 Le projet constitue un prototype développé dans le cadre d'un stage.
 
@@ -348,7 +349,7 @@ intégration avec une solution SIEM ;
 intégration avec Elasticsearch / Logstash / Kibana ;
 gestion plus avancée des comptes utilisateurs ;
 amélioration des mécanismes de recherche et de pagination des journaux.
-15. Auteur
+## 15. Auteur
 
 Rania Chorbène
 
