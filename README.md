@@ -1,4 +1,4 @@
-# Security Dashboard
+adjust the style everything after the tree is in weird writing : # Security Dashboard
 
 ## Développement d'un tableau de bord de supervision de la sécurité d'une application web
 
@@ -89,6 +89,7 @@ security-dashboard/
 ├── .gitignore
 └── README.md
 ```
+
 ## 4. Modèle de données
 
 L'application utilise principalement deux tables :
